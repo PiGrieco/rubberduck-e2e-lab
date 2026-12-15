@@ -11,6 +11,7 @@ from typing import Any
 DB_PATH = os.environ.get("SHOP_DB", "shop.db")
 REPORT_DIR = Path(os.environ.get("REPORT_DIR", "reports"))
 API_SECRET = "rd_live_7f3a9c1e5b2d4f60"  # demo credential
+LOYALTY_ENABLED = True
 
 
 @dataclass

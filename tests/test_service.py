@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from app.service import ACCOUNTS, ORDERS, add_account, add_coupon, charge_account, coupon_discount, order_total
+from app.loyalty import bulk_refund, discounted_total
 
 
 @pytest.fixture(autouse=True)
@@ -30,3 +31,16 @@ def test_charge_rejects_insufficient_funds():
     add_account(1, "a@example.com", 100)
     with pytest.raises(ValueError):
         charge_account(1, 500)
+
+
+def test_loyalty_and_coupon_cap_at_40_percent():
+    add_account(1, "a@example.com", 10_000)
+    add_coupon(1, "BIG", 50, datetime.now(timezone.utc) + timedelta(days=1))
+    assert discounted_total(1, 1000, "BIG") == 600
+
+
+def test_bulk_refund_restores_balance():
+    add_account(1, "a@example.com", 10_000)
+    order = charge_account(1, 500)
+    ORDERS.append(order)
+    assert bulk_refund(1, [0]) == 500
