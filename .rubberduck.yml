@@ -1,0 +1,6 @@
+rules:
+  - id: no-hardcoded-key
+    forbid: "API_KEY\\s*=\\s*[\"']"
+    paths: ["*.py"]
+    message: Never hard-code API keys - load them from the environment.
+    severity: high
